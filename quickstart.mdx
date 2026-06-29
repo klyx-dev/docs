@@ -1,47 +1,91 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Quickstart: Publish Your First Klyx Documentation Site"
+sidebarTitle: "Quickstart"
+description: "Create your first Klyx documentation site from scratch — connect your GitHub repository, configure docs.json, and go live in under five minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+This guide walks you through everything you need to go from zero to a live documentation site. By the end, you'll have a Klyx project connected to your GitHub repository, a working `docs.json` config, and a published docs site your team can start using immediately.
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+<Note>
+  Before you begin, make sure you have the following:
+  - A Klyx account — sign up or log in at [dashboard.klyx.dev](https://dashboard.klyx.dev)
+  - A GitHub repository where your docs will live
+  - Node.js 18 or later installed locally (required for local preview)
+</Note>
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
-
-    ```bash
-    npm install your-package
-    ```
+  <Step title="Sign up and create a project">
+    Go to [dashboard.klyx.dev](https://dashboard.klyx.dev) and create your account. Once you're logged in, click **New Project**, give it a name, and confirm. Klyx creates a project workspace that will host your published docs.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
 
-    ```bash
-    your-cli init
-    ```
+  <Step title="Connect your repo">
+    From your new project's settings page, click **Connect GitHub**. Authorize the Klyx GitHub App when prompted, then select the repository and branch you want Klyx to watch. Klyx will listen for every push to that branch and trigger a new deployment automatically.
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Add docs.json">
+    Create a `docs.json` file at the root of your repository. This file is the single source of truth for your site's name, theme, colors, and navigation structure. Start with this minimal config and customize it to match your brand:
+
+    ```json docs.json
+    {
+      "$schema": "https://mintlify.com/docs.json",
+      "name": "My Docs",
+      "theme": "mint",
+      "colors": { "primary": "#0EA5E9" },
+      "navigation": {
+        "groups": [
+          { "group": "Get Started", "pages": ["introduction"] }
+        ]
+      }
+    }
+    ```
+
+    Replace `#0EA5E9` with a hex value that matches your brand. Add more groups and pages to the `navigation` array as your docs grow.
+  </Step>
+
+  <Step title="Add your first page">
+    Create a file called `introduction.mdx` at the root of your repository. Give it a frontmatter block with a `title` and `description`, then add some content below:
+
+    ```mdx introduction.mdx
+    ---
+    title: "Introduction"
+    description: "Welcome to my project's documentation."
+    ---
+
+    Welcome! This is the home of our documentation. Use the sidebar to navigate
+    through guides, API references, and examples.
+    ```
+
+    The filename must match the page entry you added to `docs.json` — in this case, `"introduction"`.
+  </Step>
+
+  <Step title="Push and go live">
+    Commit both files and push to your default branch:
 
     ```bash
-    your-cli start
+    git add docs.json introduction.mdx
+    git commit -m "docs: add initial Klyx configuration"
+    git push
     ```
+
+    Klyx detects the push, builds your site, and publishes it within seconds. You'll see the live URL on your project dashboard as soon as the build completes.
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Klyx CLI reference
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+Install the Klyx CLI once with npm, then use it from your repository root to preview and validate your docs before every push.
+
+```bash
+npm install -g mint
+```
+
+| Command | What it does |
+|---|---|
+| `mint dev` | Starts a local preview server at `http://localhost:3000` with hot-reloading. |
+| `mint validate` | Checks your `docs.json` and MDX files for configuration errors and invalid frontmatter. |
+| `mint broken-links` | Scans every page for internal and external links that return errors. |
+| `mint update` | Updates the CLI to the latest version. |
+
+<Tip>
+  Run `mint validate` and `mint broken-links` before every push to catch errors locally. A clean validation means a clean build.
 </Tip>

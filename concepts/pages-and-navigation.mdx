@@ -1,0 +1,112 @@
+---
+title: "How Klyx pages, frontmatter, and navigation all work"
+sidebarTitle: "Pages & Navigation"
+description: "Learn how Klyx pages work, how to structure MDX files with frontmatter, and how to configure navigation tabs, groups, and pages in docs.json."
+---
+
+Every Klyx docs site is built from two ingredients: MDX files that hold your content, and a `docs.json` configuration file that controls how those files are stitched together into a navigable site. Understanding how these two pieces interact gives you full control over what your readers see and how they move through your documentation.
+
+## Pages
+
+Every page in your docs site corresponds to a single `.mdx` file in your repository. Klyx reads each file, renders the MDX, and serves the result at a URL derived from the file's path.
+
+Each page must include a `title` and `description` in its frontmatter. Klyx uses `title` as the browser tab label and the default sidebar entry, while `description` populates the page's meta description for search engines and social sharing previews.
+
+You can also include several optional frontmatter fields:
+
+- **`sidebarTitle`** — a shorter label to display in the sidebar when the full `title` is too long
+- **`icon`** — a Font Awesome icon name to show next to the page title in the sidebar
+- **`og:image`** — a custom Open Graph image URL for social sharing
+
+Here's a complete frontmatter example:
+
+```mdx introduction.mdx
+---
+title: "Getting started with Acme API"
+sidebarTitle: "Introduction"
+description: "Learn what the Acme API does and how to authenticate your first request."
+---
+```
+
+## Page slugs
+
+Klyx derives each page's URL slug from its file path relative to your repository root — without the `.mdx` extension. A file at `api/endpoints.mdx` is served at `/api/endpoints`, and a file at `introduction.mdx` is served at `/introduction`. There is no separate slug configuration; renaming or moving a file is all you need to change a page's URL.
+
+## Navigation
+
+Navigation is configured in `docs.json` under the `navigation` key. Klyx supports three structural elements you can combine to model any information architecture:
+
+- **`pages`** — individual page references (file paths without `.mdx`)
+- **`groups`** — named collections of pages that appear as collapsible sections in the sidebar
+- **`tabs`** — top-level navigation tabs, each containing its own set of groups and pages
+
+### Groups
+
+Use groups to cluster related pages under a shared heading in the sidebar. Each group requires a `group` label and a `pages` array:
+
+```json docs.json
+{
+  "navigation": {
+    "groups": [
+      { "group": "Get Started", "pages": ["introduction", "quickstart"] },
+      { "group": "API", "pages": ["api/overview", "api/endpoints"] }
+    ]
+  }
+}
+```
+
+### Tabs
+
+When your docs cover distinct areas — such as a conceptual guide and an API reference — use tabs to give each area its own navigation space. Each tab requires a `tab` label and can contain `groups` or `pages` directly:
+
+```json docs.json
+{
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Docs",
+        "groups": [
+          { "group": "Get Started", "pages": ["introduction"] }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          { "group": "Endpoints", "pages": ["api/users"] }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Anchors
+
+Anchors are persistent links pinned to the sidebar, useful for directing readers to external resources like a changelog, community forum, or status page. Define them under `navigation.global.anchors` in `docs.json`:
+
+```json docs.json
+{
+  "navigation": {
+    "global": {
+      "anchors": [
+        {
+          "anchor": "Community",
+          "icon": "discord",
+          "href": "https://discord.gg/example"
+        },
+        {
+          "anchor": "Changelog",
+          "icon": "list",
+          "href": "https://changelog.example.com"
+        }
+      ]
+    }
+  }
+}
+```
+
+Each anchor accepts an `anchor` label, an `icon` (Font Awesome icon name), and an `href`. Anchors appear in the sidebar across every page and tab, making them ideal for links that don't belong inside any particular group.
+
+<Tip>
+  Keep your navigation tight — aim for 15–25 pages total and 4–5 groups per tab. Readers rarely explore more than two levels of hierarchy, so a focused structure helps them find what they need faster than an exhaustive one.
+</Tip>

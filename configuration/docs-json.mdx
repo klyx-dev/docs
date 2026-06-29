@@ -1,0 +1,81 @@
+---
+title: "docs.json configuration reference for Klyx docs sites"
+sidebarTitle: "docs.json"
+description: "Complete reference for the docs.json file. Control your site name, theme, colors, navigation, navbar, footer, analytics, versioning, and OpenAPI spec."
+---
+
+`docs.json` is the single configuration file that controls every aspect of your Klyx site. It lives at the root of your repository and is read on every deploy. From the site name and color scheme to navigation structure, analytics, and versioning — if you want to change how your site looks or behaves, `docs.json` is where you start.
+
+## Schema reference
+
+| Field | Type | Description |
+|---|---|---|
+| `$schema` | string | Set to `"https://mintlify.com/docs.json"` to enable editor autocomplete and inline validation |
+| `name` | string | Your site name, shown in the browser tab and throughout the UI |
+| `theme` | string | Visual theme. Options: `mint`, `maple`, `palm`, `willow`, `linden`, `almond`, `aspen`, `sequoia`, `luma` |
+| `colors.primary` | string | Brand hex color — required |
+| `colors.light` | string | Emphasis color for dark mode (optional) |
+| `colors.dark` | string | Color for buttons and hover states (optional) |
+| `logo.light` | string | Path or URL to light-mode logo |
+| `logo.dark` | string | Path or URL to dark-mode logo |
+| `favicon` | string | Path or URL to favicon file |
+| `navigation` | object | Navigation structure — use `pages` groups, `tabs`, `anchors`, and `versions` at this level |
+| `navbar` | object | Navbar links and primary CTA button |
+| `footer` | object | Footer social links and link columns |
+| `integrations` | object | Analytics and third-party integrations (GA4, Segment, PostHog, and more) |
+| `navigation.versions` | array | Version switcher entries for multi-version docs |
+| `api.openapi` | string | Path or URL to your OpenAPI spec file |
+
+## Full example
+
+The example below shows a complete, working `docs.json` that you can copy and adapt for your own site.
+
+```json docs.json
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "My Product Docs",
+  "theme": "luma",
+  "colors": {
+    "primary": "#0066CC",
+    "light": "#3399FF",
+    "dark": "#004499"
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "favicon": "/favicon.svg",
+  "navbar": {
+    "links": [{ "label": "Support", "href": "mailto:support@example.com" }],
+    "primary": { "type": "button", "label": "Dashboard", "href": "https://dashboard.klyx.dev" }
+  },
+  "navigation": {
+    "versions": [
+      { "version": "v2", "href": "/v2/introduction" },
+      { "version": "v1", "href": "/v1/introduction" }
+    ],
+    "pages": [
+      { "group": "Get Started", "pages": ["introduction", "quickstart"] },
+      { "group": "Guides", "pages": ["guides/writing-content", "guides/api-reference"] }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/your-org",
+      "x": "https://x.com/yourhandle"
+    }
+  },
+  "integrations": {
+    "ga4": { "measurementId": "G-XXXXXXXXXX" }
+  },
+  "api": {
+    "openapi": "/openapi.yaml"
+  }
+}
+```
+
+<Tip>
+  Add the `$schema` field to get inline autocomplete and validation in VS Code
+  and any other editor that supports JSON Schema. It has no effect on your
+  published site.
+</Tip>

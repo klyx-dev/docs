@@ -1,0 +1,78 @@
+{
+  "projectType": "saas",
+  "projectName": "Klyx",
+  "projectDescription": "Klyx is a documentation platform that lets teams build, publish, and maintain beautiful docs sites from Markdown and MDX.",
+  "theme": "luma",
+  "primaryColor": "#54545c",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "deployment"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/pages-and-navigation",
+              "concepts/components",
+              "concepts/customization"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/writing-content",
+              "guides/api-reference",
+              "guides/custom-domain",
+              "guides/versioning",
+              "guides/analytics"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/docs-json",
+              "configuration/branding",
+              "configuration/integrations"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "help/troubleshooting",
+              "help/faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "MDX-powered pages with rich component support",
+    "One-click deploy from GitHub",
+    "Custom domains and branding",
+    "Built-in API reference generation",
+    "Versioned documentation",
+    "Analytics and search",
+    "AI-assisted writing tools",
+    "Contextual MCP integrations"
+  ],
+  "publicApiSurface": [
+    "docs.json configuration schema",
+    "Navigation: tabs, groups, pages, anchors",
+    "Components: Card, CardGroup, Steps, Step, Callout, Tip, Warning, Note, Info, Tabs, Tab, Accordion, AccordionGroup, CodeGroup, Frame, Icon",
+    "Frontmatter: title, description, icon, sidebarTitle, og:image",
+    "CLI: mint dev, mint update, mint validate, mint broken-links",
+    "Dashboard: https://dashboard.mintlify.com",
+    "MCP server: https://mcp.mintlify.com"
+  ]
+}
