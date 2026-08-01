@@ -1,0 +1,175 @@
+---
+title: "Screens & Navigation"
+description: "Register composable screens and navigate between them"
+---
+
+Extensions can register custom screens that appear in Klyx's navigation system. Screens are Jetpack Compose composables identified by a `ScreenId`. Navigation is handled through the `Navigator` service.
+
+## ScreenRegistry
+
+Register screens during `onLoad()` and unregister them in `onUnload()`. Registration uses Kotlin context receivers — you do not pass the plugin instance explicitly.
+
+### Register a screen
+
+```kotlin
+private val screens: ScreenRegistry by plugin()
+
+// Inside a KlyxPlugin method:
+screens.register(
+    Screen(
+        id = ScreenId("myext.main"),
+        content = { MainScreen() }
+    )
+)
+```
+
+The `ScreenId` is a value class wrapping a string. By convention, use reverse-DNS notation:
+
+```
+"com.myext.screenname"
+```
+
+### Unregister a screen
+
+```kotlin
+screens.unregister(ScreenId("myext.main"))
+```
+
+### Set screen content
+
+Replace an existing screen's composable without unregistering:
+
+```kotlin
+screens[ScreenId("myext.main")] = { UpdatedMainScreen() }
+```
+
+### Get screen content
+
+Retrieve a registered screen's composable:
+
+```kotlin
+val content: Content? = screens[ScreenId("myext.main")]
+```
+
+### Check ownership
+
+```kotlin
+val ownerPluginId: String? = screens.ownerOf(ScreenId("myext.main"))
+```
+
+## Navigation
+
+Use the `Navigator` service to navigate between destinations.
+
+```kotlin
+private val navigator: Navigator by plugin()
+```
+
+### Navigate to a destination
+
+```kotlin
+navigator.navigateTo(NavDestination.Home)
+navigator.navigateTo(NavDestination.Settings)
+navigator.navigateTo(NavDestination.Terminal)
+navigator.navigateTo(NavDestination.Custom(ScreenId("myext.main")))
+```
+
+You can also use the convenience extension:
+
+```kotlin
+navigator.navigateTo(ScreenId("myext.main"))
+```
+
+### Navigate back
+
+```kotlin
+navigator.navigateBack()
+```
+
+## NavDestination
+
+A sealed class representing destinations within the app.
+
+| Destination | Description |
+|---|---|
+| `NavDestination.Home` | The main Klyx home screen |
+| `NavDestination.Settings` | The application settings screen |
+| `NavDestination.Terminal` | The integrated terminal screen |
+| `NavDestination.Custom(ScreenId)` | A screen registered by a plugin |
+
+## SpecialScreens
+
+Pre-built `ScreenId` constants for core destinations:
+
+```kotlin
+SpecialScreens.Home       // ScreenId("<klyx-home>")
+SpecialScreens.Settings   // ScreenId("<klyx-settings>")
+SpecialScreens.Terminal   // ScreenId("<klyx-terminal>")
+```
+
+## API reference
+
+### ScreenId
+
+| Element | Type | Description |
+|---|---|---|
+| `ScreenId(id)` | `value class` | Wraps a unique screen identifier string |
+
+### Screen
+
+| Property | Type | Description |
+|---|---|---|
+| `id` | `ScreenId` | Unique identifier for the screen |
+| `content` | `@Composable () -> Unit` | The Compose UI content |
+
+### ScreenRegistration
+
+| Method | Description |
+|---|---|
+| `unregister()` | Removes the screen from the registry |
+
+### ScreenRegistry
+
+| Method | Returns | Description |
+|---|---|---|
+| `register(screen)` | `ScreenRegistration` | Register a screen (requires `KlyxPlugin` context) |
+| `unregister(id)` | | Unregister a screen by ID |
+| `set(id, content)` | | Update screen content via operator |
+| `get(id)` | `Content?` | Get screen content via operator |
+| `ownerOf(id)` | `String?` | Get the owning plugin ID |
+
+### Navigator
+
+| Method | Description |
+|---|---|
+| `navigateTo(destination)` | Navigate to a destination |
+| `navigateBack()` | Go back to the previous screen |
+
+### LocalTabs
+
+A `CompositionLocal` providing access to the `Tabs` service for managing workspace tabs.
+
+## Example
+
+Register multiple screens during `onLoad()`:
+
+```kotlin
+screens[ScreenId("demo.main")] = { MainDemoScreen(...) }
+screens[ScreenId("demo.process")] = { ProcessDemoScreen(fileSystem) }
+screens[ScreenId("demo.filesystem")] = { FileSystemDemoScreen(fileSystem) }
+screens[ScreenId("demo.editor")] = { EditorDemoScreen(fileSystem) }
+screens[ScreenId("demo.services")] = { ServiceDemoScreen() }
+screens[ScreenId("demo.terminal")] = { TerminalDemoScreen() }
+screens[ScreenId("demo.events")] = { EventDemoScreen() }
+screens[ScreenId("demo.utilities")] = { UtilityDemoScreen() }
+```
+
+Each screen is a Composable function that receives the services it needs as parameters. Toolbar actions navigate to these screens:
+
+```kotlin
+toolbar.register(ToolbarAction(
+    id = "demo.show_main",
+    label = "Sample Plugin",
+    onClick = { navigator.navigateTo(ScreenId("demo.main")) }
+) {})
+```

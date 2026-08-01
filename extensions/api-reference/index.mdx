@@ -1,0 +1,125 @@
+---
+title: "API Reference"
+description: "Overview of all Klyx extension APIs"
+---
+
+Klyx exposes its extension APIs through the `klyx-api` module. All APIs live in the `com.klyx.api` package tree, with supporting core APIs in `com.klyx.core`.
+
+## Package structure
+
+| Package | Description |
+|---|---|
+| `com.klyx.api.plugin` | Core plugin interfaces, lifecycle, descriptors, context receivers |
+| `com.klyx.api.service` | Plugin services: Logger, Settings, Fonts, Tabs |
+| `com.klyx.api.ui` | Screen and toolbar registration, toast notifications |
+| `com.klyx.api.ui.theme` | Colors, typography, fonts |
+| `com.klyx.api.data.editor` | File openers, workspace tabs, editor actions |
+| `com.klyx.api.data.file` | `KxFile` — cross-abstraction file model |
+| `com.klyx.api.data.fs` | `FileSystem` service, capabilities, paths |
+| `com.klyx.api.data.terminal` | Terminal sessions, session management |
+| `com.klyx.api.data.preferences` | App settings models |
+| `com.klyx.api.data.diagnostics` | Device and editor capabilities |
+| `com.klyx.api.data.log` | Log entry and log level models |
+| `com.klyx.api.system` | Process execution, command builder, pipelines |
+| `com.klyx.api.terminal` | Terminal environment utilities |
+| `com.klyx.api.event` | Event bus and event types |
+| `com.klyx.api.lsp` | Language server protocol integration |
+| `com.klyx.api.language` | Tree-sitter grammar registration |
+| `com.klyx.api.platform` | Architecture detection |
+| `com.klyx.api.util` | General utility functions |
+| `com.klyx.api` | Navigator, NavDestination, InternalKlyxApi, DiscouragedInSuspend |
+| `com.klyx.core` | App, Global, LocalApp |
+| `com.klyx.core.event` | EventBus, Priority, EventSubscription, config |
+
+## Service access patterns
+
+Klyx provides two service delegate patterns:
+
+```kotlin
+// Global PluginService — shared across all plugins
+private val screens: ScreenRegistry by plugin()
+private val settings: Settings by plugin()
+
+// Per-plugin PluginRuntimeService — scoped to this plugin instance
+private val info: PluginInfo by runtime()
+private val context: PluginContext by runtime()
+private val lifecycleOwner: PluginLifecycleOwner by runtime()
+```
+
+Within suspend functions and coroutines, use context-aware functions instead of delegates:
+
+```kotlin
+val ctx = currentPluginContext()
+val owner = currentLifecycleOwner()
+```
+
+## Registration with context receivers
+
+Methods that register resources use Kotlin context receivers. The `KlyxPlugin` instance is provided as a context parameter, eliminating the need to pass `this` explicitly:
+
+```kotlin
+screens.register(Screen(ScreenId("myext.main")) { MainScreen() })
+toolbar.register(ToolbarAction(id = "myext.action", label = "Action", onClick = {}) {})
+openers.register(MyFileOpener() {})
+languageServers.register("py") { client -> MyLspServer(client) }
+```
+
+## Dependency
+
+Add the API as a `compileOnly` dependency:
+
+```kotlin
+dependencies {
+    compileOnly("io.github.klyx-dev:klyx-api:4.2.0-SNAPSHOT")
+}
+```
+
+## Related pages
+
+<Card title="Services & DI" icon="cubes" href="/extensions/api-reference/services">
+  How to access Klyx services via delegates and context functions
+</Card>
+
+<Card title="Screens & Navigation" icon="mobile-screen" href="/extensions/api-reference/screens">
+  Register composable screens and navigate between destinations
+</Card>
+
+<Card title="Toolbar" icon="toolbar" href="/extensions/api-reference/toolbar">
+  Add custom toolbar actions to the app UI
+</Card>
+
+<Card title="File System" icon="folder" href="/extensions/api-reference/file-system">
+  Read, write, and manage files across SAF and local storage
+</Card>
+
+<Card title="Editor & Tabs" icon="file-text" href="/extensions/api-reference/editor">
+  File openers, workspace tabs, and editor actions
+</Card>
+
+<Card title="Terminal" icon="terminal" href="/extensions/api-reference/terminal">
+  Create and manage terminal sessions
+</Card>
+
+<Card title="Process Execution" icon="play" href="/extensions/api-reference/processes">
+  Run shell commands, spawn processes, and stream output
+</Card>
+
+<Card title="Events" icon="zap" href="/extensions/api-reference/events">
+  Subscribe to app events and publish custom events
+</Card>
+
+<Card title="Settings" icon="settings" href="/extensions/api-reference/settings">
+  Read and update application settings
+</Card>
+
+<Card title="Language Server" icon="server" href="/extensions/api-reference/language-server">
+  Register LSP providers for custom languages
+</Card>
+
+<Card title="Language Grammars" icon="code" href="/extensions/api-reference/language-registry">
+  Register tree-sitter syntax highlighting grammars
+</Card>
+
+<Card title="Utilities" icon="wrench" href="/extensions/api-reference/utilities">
+  Helper functions for context, formatting, and more
+</Card>
