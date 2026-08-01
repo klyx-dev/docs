@@ -105,6 +105,18 @@ MyExtension.klyx
 | `readme.md` | No | Plugin description and docs |
 | `changelog.md` | No | Version changelog |
 
+## Android Studio IDE support
+
+For the best plugin development experience, enable the klyx compiler plugin in Android Studio so you get IDE features like code completion and navigation for Klyx APIs.
+
+Go to **Menu > Help > Edit Custom Properties...** and add this line to the `idea.properties` file:
+
+```properties
+kotlin.k2.only.bundled.compiler.plugins.enabled=false
+```
+
+Restart Android Studio after making this change.
+
 ## R8 / ProGuard
 
 If you enable minification, keep your entry class:
