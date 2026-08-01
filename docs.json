@@ -51,12 +51,20 @@
         {
           "anchor": "Plugin Registry",
           "href": "https://github.com/klyx-dev/plugins",
-          "icon": "package"
+          "icon": "box",
+          "color": {
+            "light": "#09090B",
+            "dark": "#E5E7EB"
+          }
         },
         {
           "anchor": "Klyx GitHub",
           "href": "https://github.com/klyx-dev",
-          "icon": "code"
+          "icon": "code",
+          "color": {
+            "light": "#09090B",
+            "dark": "#FFFFFF"
+          }
         }
       ]
     }
