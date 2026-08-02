@@ -37,6 +37,7 @@ private val info: PluginInfo by runtime()
 private val context: PluginContext by runtime()
 private val lifecycleOwner: PluginLifecycleOwner by runtime()
 private val pluginScope: PluginScope by runtime()
+private val settings: PluginSettings by runtime()
 ```
 
 `PluginInfo` gives you access to the plugin descriptor and file paths:
@@ -146,7 +147,9 @@ Available functions:
 | `LanguageServerRegistry` | `PluginService` | Register language server providers for file patterns |
 | `LanguageRegistry` | `PluginService` | Register tree-sitter language grammars and queries |
 | `Logger` | `PluginService` | Log messages with levels, tags, and plugin awareness |
+| `PluginSettingsRegistry` | `PluginService` | Optionally register a dedicated settings screen for your plugin |
 | `PluginInfo` | `PluginRuntimeService` | Current plugin descriptor and bundle paths |
 | `PluginContext` | `PluginRuntimeService` | App reference, plugin data dir, resources, event bus |
 | `PluginLifecycleOwner` | `PluginRuntimeService` | Android LifecycleOwner with lifecycleScope |
 | `PluginScope` | `PluginRuntimeService` | Coroutine scope tied to load/unload lifecycle |
+| `PluginSettings` | `PluginRuntimeService` | Typed, isolated settings store scoped to your plugin |

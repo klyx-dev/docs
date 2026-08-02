@@ -40,6 +40,7 @@
           "extensions/api-reference/processes",
           "extensions/api-reference/events",
 "extensions/api-reference/settings",
+"extensions/api-reference/plugin-settings",
            "extensions/api-reference/language-server",
           "extensions/api-reference/language-registry",
           "extensions/api-reference/utilities"
