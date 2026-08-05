@@ -176,6 +176,41 @@ override suspend fun onUnload() {
 
 The `Custom` tab accepts additional optional parameters: `onClose` (a suspend lambda called when the tab is closed) and `pluginId` (for ownership tracking).
 
+### File runners
+
+Register a `FileRunner` to claim files for the editor's **Run** button. The registry consults runners in descending `priority` order and delegates to the first one whose `supports` returns `true`.
+
+```kotlin
+class PythonRunner : FileRunner {
+    override val id = "myext.python.runner"
+    override val priority = 10
+
+    override fun supports(request: FileRunRequest): Boolean =
+        request.extension == "py"
+
+    override suspend fun run(request: FileRunRequest, runner: FileRunnerContext) {
+        val path = request.uri.path ?: return
+        runner.runInTerminal(
+            command = "python3 \"$path\"",
+            cwd = path.substringBeforeLast('/'),
+            sessionName = "Python"
+        )
+    }
+}
+
+private var runnerRegistration: FileRunnerRegistration? = null
+
+override suspend fun onLoad() {
+    runnerRegistration = runners.register(PythonRunner())
+}
+
+override suspend fun onUnload() {
+    runnerRegistration?.unregister()
+}
+```
+
+Runners that preview a file instead of running a command can navigate to a plugin screen with `runner.openScreen(...)`. See [File Runners](/extensions/api-reference/runners) for the full API.
+
 ## Responding to events
 
 Use the event bus to react to app events. Subscribe in `onLoad()` and keep a reference to the subscription for cleanup.

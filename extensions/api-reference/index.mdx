@@ -14,6 +14,7 @@ Klyx exposes its extension APIs through the `klyx-api` module. All APIs live in 
 | `com.klyx.api.ui` | Screen and toolbar registration, toast notifications |
 | `com.klyx.api.ui.theme` | Colors, typography, fonts |
 | `com.klyx.api.data.editor` | File openers, workspace tabs, editor actions |
+| `com.klyx.api.data.runner` | File runners: run files from the editor toolbar |
 | `com.klyx.api.data.file` | `KxFile` — cross-abstraction file model |
 | `com.klyx.api.data.fs` | `FileSystem` service, capabilities, paths |
 | `com.klyx.api.data.terminal` | Terminal sessions, session management |
@@ -98,6 +99,10 @@ dependencies {
 
 <Card title="Terminal" icon="terminal" href="/extensions/api-reference/terminal">
   Create and manage terminal sessions
+</Card>
+
+<Card title="File Runners" icon="play" href="/extensions/api-reference/runners">
+  Run files from the editor toolbar
 </Card>
 
 <Card title="Process Execution" icon="play" href="/extensions/api-reference/processes">

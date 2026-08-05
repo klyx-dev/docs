@@ -37,6 +37,7 @@
           "extensions/api-reference/file-system",
           "extensions/api-reference/editor",
           "extensions/api-reference/terminal",
+          "extensions/api-reference/runners",
           "extensions/api-reference/processes",
           "extensions/api-reference/events",
 "extensions/api-reference/settings",
