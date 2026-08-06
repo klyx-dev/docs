@@ -93,12 +93,13 @@ override fun supports(request: FileRunRequest): Boolean =
 
 Runtime helpers handed to `run`. Use it to interact with the host:
 
-| Method | Description |
-|---|---|
-| `runInTerminal(command, cwd?, sessionName?)` | Open the terminal and run a shell command in a fresh session |
-| `openTerminal()` | Navigate to the terminal screen without running a command |
-| `openScreen(screenId)` | Navigate to a plugin-registered screen |
-| `openTab(tab)` | Open a custom tab in the editor workspace |
+| Method | Returns | Description |
+|---|---|---|
+| `runInTerminal(command, cwd?, sessionName?)` | | Open the terminal and run a shell command in a fresh session |
+| `openTerminal()` | | Navigate to the terminal screen without running a command |
+| `openScreen(screenId)` | | Navigate to a plugin-registered screen |
+| `openScreen(screenId, content)` | `ScreenRegistration` | Register the composable for the id, navigate to it, and auto-unregister it when the screen is popped |
+| `openTab(tab)` | | Open a custom tab in the editor workspace |
 
 ### Running a command in the terminal
 
@@ -126,6 +127,18 @@ override suspend fun run(request: FileRunRequest, runner: FileRunnerContext) {
     runner.openScreen(ScreenId("com.example.html.preview"))
 }
 ```
+
+To open a screen directly with data — no pre-registration required — pass a composable. The closure captures whatever the screen needs, typically the file being run and its URI:
+
+```kotlin
+override suspend fun run(request: FileRunRequest, runner: FileRunnerContext) {
+    runner.openScreen(ScreenId("com.example.html.preview")) {
+        HtmlPreviewScreen(file = request.file, uri = request.uri)
+    }
+}
+```
+
+Screens opened this way are *transient*: the host auto-unregisters them when the screen is popped, so no cleanup is required. The returned `ScreenRegistration` lets you remove the screen earlier if needed.
 
 ## Example
 

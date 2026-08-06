@@ -57,6 +57,19 @@ val content: Content? = screens[ScreenId("myext.main")]
 val ownerPluginId: String? = screens.ownerOf(ScreenId("myext.main"))
 ```
 
+### Transient screens
+
+`setTransient` registers short-lived content that **shadows** any previously registered screen for the same id. `unregisterTransient` removes it and restores the previous registration. The host auto-unregisters transient screens when their navigation entry is popped, so you normally don't need to clean them up manually — see [openScreen](#open-a-screen-with-inline-content).
+
+```kotlin
+screens.setTransient(ScreenId("myext.preview")) { PreviewScreen(uri) }
+
+// Optional; the host also removes it when the screen is popped:
+screens.unregisterTransient(ScreenId("myext.preview"))
+```
+
+Use `register` for screens that should persist for the plugin's lifetime, and `setTransient` for one-shot screens opened on demand.
+
 ## Navigation
 
 Use the `Navigator` service to navigate between destinations.
@@ -79,6 +92,26 @@ You can also use the convenience extension:
 ```kotlin
 navigator.navigateTo(ScreenId("myext.main"))
 ```
+
+### Open a screen with inline content
+
+Open a screen directly from a composable, without pre-registering it. Because the content is a closure, it can capture any data the screen needs — a file, a URI, a result object — giving custom screens the same payload support that custom editor tabs have:
+
+```kotlin
+navigator.openScreen(ScreenId("myext.html.preview")) {
+    HtmlPreviewScreen(uri = fileUri)
+}
+```
+
+The screen is registered as a *transient* screen: the host **auto-unregisters it when its navigation entry is popped**, so no cleanup is required. `openScreen` also returns a `ScreenRegistration` if you want to remove it earlier:
+
+```kotlin
+val registration = navigator.openScreen(ScreenId("myext.preview")) { PreviewScreen(uri) }
+// ...
+registration.unregister()
+```
+
+This works from any plugin code — toolbar actions, settings, lifecycle methods. File runners use the same API via their `FileRunnerContext`.
 
 ### Navigate back
 
@@ -134,16 +167,19 @@ SpecialScreens.Terminal   // ScreenId("<klyx-terminal>")
 |---|---|---|
 | `register(screen)` | `ScreenRegistration` | Register a screen (requires `KlyxPlugin` context) |
 | `unregister(id)` | | Unregister a screen by ID |
-| `set(id, content)` | | Update screen content via operator |
-| `get(id)` | `Content?` | Get screen content via operator |
+| `set(id, content)` | | Update screen content via operator (removes any transient screen) |
+| `setTransient(id, content)` | | Register short-lived content, shadowing any previous registration |
+| `unregisterTransient(id)` | | Remove a transient screen, restoring the previous registration |
+| `get(id)` | `Content?` | Get screen content via operator (transient takes precedence) |
 | `ownerOf(id)` | `String?` | Get the owning plugin ID |
 
 ### Navigator
 
-| Method | Description |
-|---|---|
-| `navigateTo(destination)` | Navigate to a destination |
-| `navigateBack()` | Go back to the previous screen |
+| Method | Returns | Description |
+|---|---|---|
+| `navigateTo(destination)` | | Navigate to a destination |
+| `navigateBack()` | | Go back to the previous screen |
+| `openScreen(screenId, content)` | `ScreenRegistration` | Register the composable for the id and navigate to it; auto-unregistered when the screen is popped |
 
 ### LocalTabs
 
