@@ -211,6 +211,25 @@ override suspend fun onUnload() {
 
 Runners that preview a file instead of running a command can navigate to a plugin screen with `runner.openScreen(...)`. See [File Runners](/extensions/api-reference/runners) for the full API.
 
+### Installing tooling interactively
+
+To install or configure tooling that prompts the user (e.g. `rustup component add rust-analyzer`), use `TerminalManager` from anywhere in your plugin — not just the Run button:
+
+```kotlin
+private val terminalManager: TerminalManager by plugin()
+
+// Run the install command in the terminal; stdin stays interactive,
+// so the user can answer confirmation prompts.
+pluginScope.launch {
+    terminalManager.runInTerminal("rustup component add rust-analyzer")
+}
+
+// Or just open an interactive login shell and let the user type it.
+terminalManager.openTerminal()
+```
+
+`runInTerminal` runs the command in a fresh session (no login shell or MOTD) with its stdin wired to the terminal. `openTerminal` opens an interactive login shell. See [Terminal](/extensions/api-reference/terminal) for details.
+
 ## Responding to events
 
 Use the event bus to react to app events. Subscribe in `onLoad()` and keep a reference to the subscription for cleanup.

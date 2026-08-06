@@ -115,6 +115,8 @@ override suspend fun run(request: FileRunRequest, runner: FileRunnerContext) {
 }
 ```
 
+These terminal helpers are only available inside a `FileRunner`. To run a command or open an interactive shell from anywhere else in your plugin (toolbar action, settings, lifecycle), use `TerminalManager.runInTerminal(...)` / `TerminalManager.openTerminal()` instead. See [Terminal](/extensions/api-reference/terminal).
+
 ### Opening a custom screen
 
 Runners that preview a file can navigate to a screen registered via `ScreenRegistry`:

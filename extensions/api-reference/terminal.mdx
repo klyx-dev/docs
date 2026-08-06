@@ -11,12 +11,45 @@ Extensions can create, manage, and interact with terminal sessions. The terminal
 private val terminalManager: TerminalManager by plugin()
 ```
 
-The `TerminalManager` exposes two subsystems:
+The `TerminalManager` exposes two subsystems plus helpers for opening the terminal:
 
 | Property | Type | Description |
 |---|---|---|
 | `sessionManager` | `TerminalSessionManager` | Create and manage terminal sessions |
 | `sessionBinder` | `TerminalSessionBinder` | Bind and unbind the terminal service |
+| `runInTerminal(...)` | `suspend` | Open the terminal and run a command in a fresh session |
+| `openTerminal()` | | Open the terminal screen with an interactive login shell |
+
+### Running a command
+
+Use `runInTerminal` to open the terminal and execute a command directly. The command runs in a fresh session — no login shell, prompt, or MOTD, only the command's stdout/stderr and stdin. The session's stdin is wired to the terminal, so interactive prompts are answerable by the user:
+
+```kotlin
+private val terminalManager: TerminalManager by plugin()
+
+pluginScope.launch {
+    terminalManager.runInTerminal(
+        command = "rustup component add rust-analyzer",
+        sessionName = "Install rust-analyzer"
+    )
+}
+```
+
+If the terminal environment isn't installed yet, the terminal screen opens so the user can complete the setup first.
+
+### Opening an interactive shell
+
+Use `openTerminal` to open the terminal screen. When no session is active, an interactive login shell is created automatically so the user can type commands directly:
+
+```kotlin
+terminalManager.openTerminal()
+```
+
+For a guaranteed fresh shell even when other sessions exist, pass an interactive command to `runInTerminal`:
+
+```kotlin
+pluginScope.launch { terminalManager.runInTerminal("bash") }
+```
 
 ## TerminalSessionManager
 
